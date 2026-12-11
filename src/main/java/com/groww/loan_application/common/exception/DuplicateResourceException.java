@@ -1,4 +1,4 @@
-package com.groww.loan_application.exception;
+package com.groww.loan_application.common.exception;
 
 public class DuplicateResourceException extends RuntimeException {
     public DuplicateResourceException(String message) {

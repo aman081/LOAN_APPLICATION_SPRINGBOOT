@@ -1,4 +1,4 @@
-package com.groww.loan_application.entity;
+package com.groww.loan_application.user.entity;
 
 import jakarta.persistence.*;
 import java.math.BigDecimal;

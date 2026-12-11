@@ -1,4 +1,4 @@
-package com.groww.loan_application.dto;
+package com.groww.loan_application.user.dto;
 
 import java.math.BigDecimal;
 
