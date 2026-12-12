@@ -14,5 +14,4 @@ public record LoanResponse(
         LoanStatus status,
         String rejectionReason,
         LocalDateTime createdAt
-) {
-}
+) {}

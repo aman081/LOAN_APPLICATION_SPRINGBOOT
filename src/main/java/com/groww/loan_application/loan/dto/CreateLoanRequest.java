@@ -18,5 +18,4 @@ public record CreateLoanRequest(
         @Min(value = 6, message = "Tenure must be at least 6 months")
         @Max(value = 360, message = "Tenure cannot exceed 360 months")
         Integer tenureMonths
-) {
-}
+) {}
