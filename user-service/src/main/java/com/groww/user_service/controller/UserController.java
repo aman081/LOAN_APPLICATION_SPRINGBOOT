@@ -1,8 +1,8 @@
-package com.groww.loan_application.user.controller;
+package com.groww.user_service.controller;
 
-import com.groww.loan_application.user.dto.CreateUserRequest;
-import com.groww.loan_application.user.dto.UserResponse;
-import com.groww.loan_application.user.service.UserService;
+import com.groww.user_service.dto.CreateUserRequest;
+import com.groww.user_service.dto.UserResponse;
+import com.groww.user_service.service.UserService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;

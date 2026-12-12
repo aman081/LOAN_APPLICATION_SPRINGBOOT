@@ -1,11 +1,11 @@
-package com.groww.loan_application.user.service;
+package com.groww.user_service.service;
 
-import com.groww.loan_application.user.dto.CreateUserRequest;
-import com.groww.loan_application.user.dto.UserResponse;
-import com.groww.loan_application.user.entity.User;
-import com.groww.loan_application.common.exception.DuplicateResourceException;
-import com.groww.loan_application.common.exception.ResourceNotFoundException;
-import com.groww.loan_application.user.repository.UserRepository;
+import com.groww.user_service.exception.DuplicateResourceException;
+import com.groww.user_service.exception.ResourceNotFoundException;
+import com.groww.user_service.dto.CreateUserRequest;
+import com.groww.user_service.dto.UserResponse;
+import com.groww.user_service.entity.User;
+import com.groww.user_service.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 

@@ -1,7 +1,7 @@
 package com.groww.loan_application.loan.service;
 
 import com.groww.loan_application.loan.enums.LoanStatus;
-import com.groww.loan_application.user.entity.User;
+import com.groww.loan_application.loan.dto.UserDto;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -26,8 +26,8 @@ public class LoanApprovalService {
             String rejectionReason
     ) {}
 
-    public ApprovalResult evaluate(User user, BigDecimal loanAmount, Integer tenureMonths) {
-        if (user.getCreditScore() < MIN_CREDIT_SCORE) {
+    public ApprovalResult evaluate(UserDto user, BigDecimal loanAmount, Integer tenureMonths) {
+        if (user.creditScore() < MIN_CREDIT_SCORE) {
             return new ApprovalResult(
                     BigDecimal.ZERO,
                     BigDecimal.ZERO,
@@ -36,12 +36,12 @@ public class LoanApprovalService {
             );
         }
 
-        BigDecimal annualRate = user.getCreditScore() >= PRIME_CREDIT_SCORE
+        BigDecimal annualRate = user.creditScore() >= PRIME_CREDIT_SCORE
                 ? PRIME_RATE
                 : STANDARD_RATE;
 
         BigDecimal emi = calculateEmi(loanAmount, annualRate, tenureMonths);
-        BigDecimal maxAllowedEmi = user.getMonthlyIncome().multiply(MAX_FOIR);
+        BigDecimal maxAllowedEmi = user.monthlyIncome().multiply(MAX_FOIR);
 
         if (emi.compareTo(maxAllowedEmi) > 0) {
             return new ApprovalResult(

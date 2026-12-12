@@ -3,14 +3,15 @@ package com.groww.loan_application.loan.service;
 import com.groww.loan_application.common.exception.ResourceNotFoundException;
 import com.groww.loan_application.loan.dto.CreateLoanRequest;
 import com.groww.loan_application.loan.dto.LoanResponse;
+import com.groww.loan_application.loan.dto.UserDto;
 import com.groww.loan_application.loan.entity.LoanApplication;
 import com.groww.loan_application.loan.enums.LoanStatus;
 import com.groww.loan_application.loan.repository.LoanRepository;
 import com.groww.loan_application.loan.service.LoanApprovalService.ApprovalResult;
-import com.groww.loan_application.user.entity.User;
-import com.groww.loan_application.user.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.client.RestClient;
 
 import java.util.List;
 
@@ -18,21 +19,20 @@ import java.util.List;
 public class LoanService {
 
     private final LoanRepository loanRepository;
-    private final UserRepository userRepository;
     private final LoanApprovalService loanApprovalService;
+    private final RestClient userRestClient;
 
     @Autowired
     public LoanService(LoanRepository loanRepository,
-                       UserRepository userRepository,
-                       LoanApprovalService loanApprovalService) {
+                       LoanApprovalService loanApprovalService,
+                       RestClient userRestClient) {
         this.loanRepository = loanRepository;
-        this.userRepository = userRepository;
         this.loanApprovalService = loanApprovalService;
+        this.userRestClient = userRestClient;
     }
 
     public LoanResponse applyForLoan(CreateLoanRequest request) {
-        User user = userRepository.findById(request.userId())
-                .orElseThrow(() -> new ResourceNotFoundException("User not found with id: " + request.userId()));
+        UserDto user = fetchUserById(request.userId());
 
         ApprovalResult result = loanApprovalService.evaluate(
                 user,
@@ -41,7 +41,7 @@ public class LoanService {
         );
 
         LoanApplication loan = new LoanApplication();
-        loan.setUser(user);
+        loan.setUserId(user.id());
         loan.setLoanAmount(request.loanAmount());
         loan.setTenureMonths(request.tenureMonths());
         loan.setInterestRate(result.interestRate());
@@ -70,19 +70,28 @@ public class LoanService {
     }
 
     public List<LoanResponse> getLoansByUserId(Long userId) {
-        if (!userRepository.existsById(userId)) {
-            throw new ResourceNotFoundException("User not found with id: " + userId);
-        }
+        fetchUserById(userId); // verifies the user exists in user-service
 
         return loanRepository.findByUserId(userId).stream()
                 .map(this::mapToResponse)
                 .toList();
     }
 
+    private UserDto fetchUserById(Long userId) {
+        try {
+            return userRestClient.get()
+                    .uri("/api/users/{id}", userId)
+                    .retrieve()
+                    .body(UserDto.class);
+        } catch (HttpClientErrorException.NotFound ex) {
+            throw new ResourceNotFoundException("User not found with id: " + userId);
+        }
+    }
+
     private LoanResponse mapToResponse(LoanApplication loan) {
         return new LoanResponse(
                 loan.getId(),
-                loan.getUser().getId(),
+                loan.getUserId(),
                 loan.getLoanAmount(),
                 loan.getTenureMonths(),
                 loan.getInterestRate(),

@@ -1,6 +1,6 @@
-package com.groww.loan_application.user.repository;
+package com.groww.user_service.repository;
 
-import com.groww.loan_application.user.entity.User;
+import com.groww.user_service.entity.User;
 import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.Optional;
 
